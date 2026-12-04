@@ -13,7 +13,9 @@ jobs:
   attach-zip:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout can't fetch SHA-256 repos yet, so download the commit as an archive
+      - name: Get code
+        run: curl -fsSL "https://github.com/${{ github.repository }}/archive/${{ github.sha }}.tar.gz" | tar -xz --strip-components=1
       - name: Build plugin zip
         # yt-dlp loads a zip plugin only when yt_dlp_plugins/ is at the zip's root
         run: zip -r yt-dlp-liveheats.zip yt_dlp_plugins -x '*__pycache__*'

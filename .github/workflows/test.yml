@@ -15,7 +15,9 @@ jobs:
       matrix:
         yt-dlp: ['yt-dlp', 'yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt_dlp.tar.gz']
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout can't fetch SHA-256 repos yet, so download the commit as an archive
+      - name: Get code
+        run: curl -fsSL "https://github.com/${{ github.repository }}/archive/${{ github.sha }}.tar.gz" | tar -xz --strip-components=1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
