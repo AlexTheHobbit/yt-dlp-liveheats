@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        yt-dlp: ['yt-dlp', 'yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt_dlp.tar.gz']
+        channel: [stable, nightly]
     steps:
       # actions/checkout can't fetch SHA-256 repos yet, so download the commit as an archive
       - name: Get code
@@ -21,5 +21,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pytest "${{ matrix.yt-dlp }}"
+      # yt-dlp publishes nightly builds to PyPI as pre-releases
+      - run: python -m pip install -U pytest ${{ matrix.channel == 'nightly' && '--pre' || '' }} "yt-dlp[default]"
       - run: python -m pytest -v tests
