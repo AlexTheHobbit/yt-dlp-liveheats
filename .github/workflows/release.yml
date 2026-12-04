@@ -1,0 +1,23 @@
+name: Release
+
+# Publish a release on GitHub (Releases -> Draft a new release, with a new tag
+# like 2026.12.04). This workflow then attaches a drop-in plugin zip to it.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  attach-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build plugin zip
+        # yt-dlp loads a zip plugin only when yt_dlp_plugins/ is at the zip's root
+        run: zip -r yt-dlp-liveheats.zip yt_dlp_plugins -x '*__pycache__*'
+      - name: Attach zip to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" yt-dlp-liveheats.zip --clobber
